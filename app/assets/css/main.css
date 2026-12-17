@@ -1076,7 +1076,7 @@ a .iconify {
 }
 .footer-top {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.25fr;
+  grid-template-columns: 1.5fr 1fr 1fr;
   gap: 50px;
   padding-block: 52px 39px;
 }
@@ -1098,12 +1098,6 @@ a .iconify {
   font-size: 10px;
   color: #626870;
   min-height: 33px;
-}
-.footer-note > p {
-  font-size: 10px;
-  line-height: 1.9;
-  color: var(--text-muted);
-  margin-top: 12px;
 }
 .footer-bottom {
   border-top: 1px solid #dedede;
@@ -1746,12 +1740,6 @@ a .iconify {
   }
   .footer-brand {
     grid-column: 1 / -1;
-  }
-  .footer-note {
-    grid-column: 1 / -1;
-  }
-  .footer-note > p {
-    max-width: 300px;
   }
   .footer-bottom {
     flex-direction: column;

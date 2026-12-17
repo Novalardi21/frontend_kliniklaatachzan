@@ -25,16 +25,6 @@
           <UIcon name="i-lucide-arrow-up-right" />
         </a>
       </div>
-      <div class="footer-note">
-        <span class="soft-tag">
-          <span class="status-dot" />
-          Versi pratinjau
-        </span>
-        <p>
-          Paket dan profil mengikuti katalog klinik. Petugas meninjau setiap
-          pengajuan sebelum mengonfirmasi jadwal.
-        </p>
-      </div>
     </div>
     <div class="container footer-bottom">
       <span>
