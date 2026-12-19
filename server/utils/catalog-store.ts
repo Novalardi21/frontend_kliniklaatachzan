@@ -20,6 +20,17 @@ export async function readCatalog(pool: Pool): Promise<PublicCatalog> {
       = await db.query(`SELECT id,name,CASE WHEN starts_at IS NULL THEN 'Sesuai kesepakatan'
       ELSE to_char(starts_at,'HH24.MI') || '–' || to_char(ends_at,'HH24.MI') || ' WIB' END AS time
       FROM clinic.service_sessions ORDER BY CASE id WHEN 'morning' THEN 1 WHEN 'afternoon' THEN 2 ELSE 3 END`)
+    const mediaTable = await db.query<{ tableName: string | null }>(
+      `SELECT to_regclass('clinic.media_assets')::text AS "tableName"`
+    )
+    const heroSlides = mediaTable.rows[0]?.tableName
+      ? await db.query(
+        `SELECT id::text,title,image_url AS "imageUrl"
+         FROM clinic.media_assets
+         WHERE slot='hero' AND active
+         ORDER BY sort_order,id`
+      )
+      : { rows: [] }
     await db.query('COMMIT')
     return {
       packages: packages.rows.map((p, index) => ({
@@ -39,6 +50,7 @@ export async function readCatalog(pool: Pool): Promise<PublicCatalog> {
         ...methods.rows.map(m => ({ ...m, icon: 'i-lucide-heart-handshake' }))
       ],
       providers: providers.rows,
+      heroSlides: heroSlides.rows,
       sessions: sessions.rows.map(s => ({
         ...s,
         name: `Sesi ${s.name.toLowerCase()}`,

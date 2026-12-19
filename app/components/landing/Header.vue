@@ -21,10 +21,6 @@ const navigation = [
         <UIcon name="i-lucide-heart-handshake" />
         Langkah berani si kecil, ketenangan untuk keluarga.
       </span>
-      <span class="demo-label">
-        <span class="status-dot" />
-        Pratinjau dengan data contoh
-      </span>
     </div>
   </div>
   <header class="site-header">

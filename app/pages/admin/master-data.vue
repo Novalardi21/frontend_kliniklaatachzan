@@ -11,6 +11,22 @@ definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 useSeoMeta({ title: 'Master Data Layanan — LaaTachzan' })
 const { notify } = useAdminData()
 const request = useRequestFetch()
+const media = ref<{ id: string, title: string, imageUrl: string, sortOrder: number, active: boolean }[]>([])
+const mediaTitle = ref('')
+const mediaOrder = ref(0)
+const mediaImage = ref('')
+const mediaSaving = ref(false)
+const mediaError = ref('')
+const uploadInput = ref<HTMLInputElement>()
+const providerUploadInput = ref<HTMLInputElement>()
+const mediaFileName = ref('')
+const providerFileName = ref('')
+const removeProviderOpen = ref(false)
+const pendingProvider = ref<{ id: string, name: string } | null>(null)
+const deletingProviderId = ref('')
+const removeMediaOpen = ref(false)
+const pendingMedia = ref<{ id: string, title: string } | null>(null)
+const deletingMediaId = ref('')
 const {
   data: snapshot,
   status: loadStatus,
@@ -19,6 +35,8 @@ const {
 } = await useAsyncData('postgres-master', () =>
   request<MasterSnapshot>('/api/admin/master')
 )
+const mediaRequest = await useAsyncData('postgres-media', () => request('/api/admin/media'))
+media.value = mediaRequest.data.value ?? []
 const data = computed(
   () =>
     snapshot.value ?? {
@@ -116,8 +134,11 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
+    const endpoint = kind.value === 'providers'
+      ? '/api/admin/master/providers'
+      : '/api/admin/master/' + kind.value
     snapshot.value = await $fetch<MasterSnapshot>(
-      '/api/admin/master/' + kind.value,
+      endpoint,
       {
         method: 'POST',
         body: {
@@ -135,6 +156,118 @@ async function save() {
     error.value = failure(issue)
   } finally {
     saving.value = false
+  }
+}
+async function uploadMedia(file: File) {
+  mediaError.value = ''
+  mediaSaving.value = true
+  try {
+    const signed = await $fetch<{ timestamp: number, folder: string, signature: string, apiKey: string, cloudName: string }>(
+      '/api/admin/cloudinary-signature', { method: 'POST' }
+    )
+    const body = new FormData()
+    body.append('file', file)
+    body.append('api_key', signed.apiKey)
+    body.append('timestamp', String(signed.timestamp))
+    body.append('folder', signed.folder)
+    body.append('signature', signed.signature)
+    const result = await $fetch<{ secure_url: string }>(
+      `https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, { method: 'POST', body }
+    )
+    mediaImage.value = result.secure_url
+  } catch (issue) {
+    mediaError.value = (issue as { data?: { statusMessage?: string } }).data?.statusMessage
+      ?? 'Upload gambar belum berhasil.'
+  } finally {
+    mediaSaving.value = false
+  }
+}
+async function uploadProviderImage(file: File) {
+  mediaError.value = ''
+  mediaSaving.value = true
+  try {
+    const signed = await $fetch<{ timestamp: number, folder: string, signature: string, apiKey: string, cloudName: string }>(
+      '/api/admin/cloudinary-signature', { method: 'POST' }
+    )
+    const body = new FormData()
+    body.append('file', file)
+    body.append('api_key', signed.apiKey)
+    body.append('timestamp', String(signed.timestamp))
+    body.append('folder', signed.folder)
+    body.append('signature', signed.signature)
+    const result = await $fetch<{ secure_url: string }>(
+      `https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, { method: 'POST', body }
+    )
+    model.image = result.secure_url
+  } catch (issue) {
+    error.value = (issue as { data?: { statusMessage?: string } }).data?.statusMessage
+      ?? 'Upload foto dokter belum berhasil.'
+  } finally { mediaSaving.value = false }
+}
+function handleMediaFile(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  mediaFileName.value = file.name
+  uploadMedia(file)
+}
+function handleProviderFile(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  providerFileName.value = file.name
+  uploadProviderImage(file)
+}
+async function addMedia() {
+  if (!mediaTitle.value || !mediaImage.value || mediaSaving.value) return
+  mediaSaving.value = true
+  try {
+    media.value = await $fetch('/api/admin/media', {
+      method: 'POST', body: { title: mediaTitle.value, imageUrl: mediaImage.value, sortOrder: mediaOrder.value }
+    })
+    mediaTitle.value = ''; mediaImage.value = ''; mediaOrder.value = 0; mediaFileName.value = ''
+    if (uploadInput.value) uploadInput.value.value = ''
+    notify('Gambar hero berhasil ditambahkan.')
+  } catch (issue) {
+    mediaError.value = (issue as { data?: { statusMessage?: string } }).data?.statusMessage
+      ?? 'Gambar belum dapat disimpan.'
+  } finally { mediaSaving.value = false }
+}
+function askRemoveProvider(id: string, name: string) {
+  pendingProvider.value = { id, name }
+  removeProviderOpen.value = true
+}
+async function removeProvider() {
+  if (!pendingProvider.value || deletingProviderId.value) return
+  const { id } = pendingProvider.value
+  deletingProviderId.value = id
+  try {
+    snapshot.value = await $fetch('/api/admin/master/providers/' + id, { method: 'DELETE' })
+    removeProviderOpen.value = false
+    pendingProvider.value = null
+    notify('Tenaga medis berhasil dihapus.')
+  } catch (issue) {
+    error.value = failure(issue)
+  } finally {
+    deletingProviderId.value = ''
+  }
+}
+function askRemoveMedia(id: string, title: string) {
+  pendingMedia.value = { id, title }
+  removeMediaOpen.value = true
+}
+async function removeMedia() {
+  if (!pendingMedia.value || deletingMediaId.value) return
+  const { id } = pendingMedia.value
+  deletingMediaId.value = id
+  try {
+    await $fetch(`/api/admin/media/${id}`, { method: 'DELETE' })
+    media.value = media.value.filter(item => item.id !== id)
+    removeMediaOpen.value = false
+    pendingMedia.value = null
+    notify('Gambar hero dihapus.')
+  } catch (issue) {
+    mediaError.value = failure(issue)
+  } finally {
+    deletingMediaId.value = ''
   }
 }
 function focusSection(id: string) {
@@ -376,6 +509,45 @@ const { page: tariffPage, rows: tariffRows, total: tariffTotal } =
           </div>
         </section>
       </div>
+      <section id="master-media" class="admin-master-section">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Media Beranda</h2>
+            <p>Kelola beberapa gambar hero. Gambar berganti otomatis setiap lima detik.</p>
+          </div>
+        </div>
+        <div class="admin-card admin-media-settings">
+          <div class="admin-form-grid">
+            <label class="admin-field">
+              Judul gambar
+              <input v-model.trim="mediaTitle" maxlength="100" placeholder="Contoh: Ruang tindakan klinik">
+            </label>
+            <label class="admin-field">
+              Urutan
+              <input v-model.number="mediaOrder" type="number" min="0" max="999">
+            </label>
+          </div>
+          <div class="admin-form-grid">
+            <label class="admin-file-picker">
+              <UIcon name="i-lucide-upload" />
+              <span>{{ mediaSaving ? 'Mengunggah gambar…' : (mediaFileName || 'Pilih gambar dari komputer') }}</span>
+              <small>JPG, PNG, atau WEBP</small>
+              <input ref="uploadInput" type="file" accept="image/jpeg,image/png,image/webp" :disabled="mediaSaving" @change="handleMediaFile">
+            </label>
+          </div>
+          <button class="admin-button primary" type="button" :disabled="mediaSaving || !mediaTitle || !mediaImage" @click="addMedia">
+            {{ mediaSaving ? 'Menyimpan…' : 'Tambah gambar hero' }}
+          </button>
+          <p v-if="mediaError" class="admin-alert error" role="alert">{{ mediaError }}</p>
+          <div v-if="media.length" class="admin-media-list">
+            <article v-for="item in media" :key="item.id" class="admin-media-item">
+              <img :src="item.imageUrl" :alt="item.title" width="110" height="70">
+              <div><strong>{{ item.title }}</strong><small>Urutan {{ item.sortOrder }}</small></div>
+              <button class="admin-button secondary small" type="button" @click="askRemoveMedia(item.id, item.title)">Hapus</button>
+            </article>
+          </div>
+        </div>
+      </section>
       <section
         id="master-providers"
         class="admin-master-section"
@@ -394,7 +566,7 @@ const { page: tariffPage, rows: tariffRows, total: tariffTotal } =
           <article
             v-for="provider in data.providers"
             :key="provider.id"
-            class="admin-card"
+            class="admin-card admin-provider-card"
           >
             <div class="admin-provider-profile">
               <img
@@ -414,12 +586,21 @@ const { page: tariffPage, rows: tariffRows, total: tariffTotal } =
                 <small>Batas kuota operasional</small>
                 <strong>Maks. {{ provider.capacity }} pasien / hari</strong>
               </div>
-              <button
-                class="admin-button secondary small"
-                @click="begin('providers', provider)"
-              >
-                Atur Profil
-              </button>
+              <div class="admin-provider-actions">
+                <button
+                  class="admin-button secondary small"
+                  @click="begin('providers', provider)"
+                >
+                  Atur Profil
+                </button>
+                <button
+                  class="admin-button danger small"
+                  type="button"
+                  @click="askRemoveProvider(provider.id, provider.name)"
+                >
+                  Hapus
+                </button>
+              </div>
             </div>
           </article>
         </div>
@@ -599,13 +780,11 @@ const { page: tariffPage, rows: tariffRows, total: tariffTotal } =
             </label>
           </template>
           <template v-if="kind === 'providers'">
-            <label class="admin-field">
-              Foto profil
-              <select v-model="model.image">
-                <option value="/images/doctor-ridwan.jpg">Foto dokter 1</option>
-                <option value="/images/doctor-ratna.jpg">Foto dokter 2</option>
-                <option value="/images/nurse-aisyah.jpg">Foto perawat</option>
-              </select>
+            <label class="admin-file-picker">
+              <UIcon name="i-lucide-upload" />
+              <span>{{ mediaSaving ? 'Mengunggah foto…' : (providerFileName || 'Pilih foto tenaga medis') }}</span>
+              <small>JPG, PNG, atau WEBP</small>
+              <input ref="providerUploadInput" type="file" accept="image/jpeg,image/png,image/webp" :disabled="mediaSaving" @change="handleProviderFile">
             </label>
             <label class="admin-field">
               Peran / profesi
@@ -649,6 +828,46 @@ const { page: tariffPage, rows: tariffRows, total: tariffTotal } =
           </button>
         </fieldset>
       </form>
+    </AdminModal>
+    <AdminModal
+      v-model="removeMediaOpen"
+      title="Hapus gambar hero"
+      description="Gambar ini tidak akan ditampilkan lagi di halaman beranda."
+    >
+      <p class="admin-dialog-copy">
+        Yakin ingin menghapus
+        <strong>{{ pendingMedia?.title }}</strong>?
+      </p>
+      <p v-if="mediaError" class="admin-alert error" role="alert">{{ mediaError }}</p>
+      <div class="admin-modal-actions">
+        <button class="admin-button secondary" type="button" :disabled="!!deletingMediaId" @click="removeMediaOpen = false">
+          Batal
+        </button>
+        <button class="admin-button danger" type="button" :disabled="!!deletingMediaId" @click="removeMedia">
+          <UIcon v-if="deletingMediaId" name="i-lucide-loader-circle" class="spinning" />
+          {{ deletingMediaId ? 'Menghapus…' : 'Hapus gambar' }}
+        </button>
+      </div>
+    </AdminModal>
+    <AdminModal
+      v-model="removeProviderOpen"
+      title="Hapus tenaga medis"
+      description="Tindakan ini akan menghapus data tenaga medis dari master data."
+    >
+      <p class="admin-dialog-copy">
+        Yakin ingin menghapus
+        <strong>{{ pendingProvider?.name }}</strong>?
+      </p>
+      <p v-if="error" class="admin-alert error" role="alert">{{ error }}</p>
+      <div class="admin-modal-actions">
+        <button class="admin-button secondary" type="button" :disabled="!!deletingProviderId" @click="removeProviderOpen = false">
+          Batal
+        </button>
+        <button class="admin-button danger" type="button" :disabled="!!deletingProviderId" @click="removeProvider">
+          <UIcon v-if="deletingProviderId" name="i-lucide-loader-circle" class="spinning" />
+          {{ deletingProviderId ? 'Menghapus…' : 'Hapus tenaga medis' }}
+        </button>
+      </div>
     </AdminModal>
     <AdminModal
       v-model="capacityOpen"

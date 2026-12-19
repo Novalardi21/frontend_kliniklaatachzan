@@ -42,7 +42,7 @@ export async function masterRequest<T>(
       throw createError({
         statusCode: 409,
         statusMessage:
-          'Data terkait sudah digunakan pada reservasi. Buat data baru untuk mengubah relasinya.'
+          'Tenaga medis sudah dipakai pada jadwal atau reservasi, jadi tidak dapat dihapus.'
       })
     throw createError({
       statusCode: 503,

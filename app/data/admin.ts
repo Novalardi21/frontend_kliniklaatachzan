@@ -136,7 +136,6 @@ export const adminNavigation = [
     to: '/admin/payments',
     icon: 'i-lucide-banknote'
   },
-  { label: 'Sinkronisasi Excel', to: '/admin/excel', icon: 'i-lucide-table-2' },
   {
     label: 'WhatsApp Notifikasi',
     to: '/admin/notifications',

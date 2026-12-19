@@ -380,6 +380,10 @@ a .iconify {
   object-fit: cover;
   border-radius: 20px;
 }
+.hero-slide-enter-active,
+.hero-slide-leave-active { transition: opacity 420ms ease; }
+.hero-slide-enter-from,
+.hero-slide-leave-to { opacity: 0; }
 .photo-caption {
   position: absolute;
   right: 18px;

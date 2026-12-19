@@ -100,8 +100,11 @@ export function validateMaster(kind: MasterKind, input: unknown): MasterRecord {
     item.role = text(v.role, 'Peran', 100)
     item.capacity = integer(v.capacity, 'Kuota', 100)
     item.image = text(v.image ?? '/images/doctor-ridwan.jpg', 'Foto', 200)
-    if (!/^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(item.image))
-      throw new MasterError(400, 'Gunakan foto dari katalog gambar klinik.')
+    if (
+      !/^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(item.image)
+      && !/^https:\/\/res\.cloudinary\.com\//.test(item.image)
+    )
+      throw new MasterError(400, 'Gunakan URL gambar lokal atau Cloudinary.')
   }
   return item
 }

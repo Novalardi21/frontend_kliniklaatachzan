@@ -1061,6 +1061,82 @@
   color: white;
   background: #55575a;
 }
+.admin-media-settings {
+  display: grid;
+  gap: 16px;
+}
+.admin-media-list {
+  display: grid;
+  gap: 10px;
+}
+.admin-media-item {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #eeecea;
+}
+.admin-media-item img {
+  width: 110px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.admin-media-item strong,
+.admin-media-item small {
+  display: block;
+}
+.admin-media-item small {
+  margin-top: 4px;
+  color: #747d8b;
+}
+.admin-file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 15px;
+  border: 1px dashed #cdbba6;
+  border-radius: 10px;
+  color: #6b513c;
+  cursor: pointer;
+  background: #fffdf9;
+}
+.admin-file-picker:hover {
+  background: #faf5ee;
+  border-color: #9d7654;
+}
+.admin-file-picker span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-file-picker small {
+  margin-left: auto;
+  color: #858b94;
+  font-size: 10px;
+}
+.admin-file-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.admin-dialog-copy {
+  margin: 0 0 20px;
+  color: #596273;
+  line-height: 1.6;
+}
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.admin-provider-quota {
+  flex-wrap: wrap;
+}
 .admin-empty {
   padding: 30px 16px;
   text-align: center;
@@ -1650,9 +1726,12 @@
 }
 .admin-provider-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 25px;
+}
+.admin-provider-card {
+  min-width: 0;
 }
 .admin-provider-profile {
   display: flex;
@@ -1683,6 +1762,12 @@
   padding: 12px;
   border-radius: 10px;
   margin-top: 18px;
+}
+.admin-provider-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 .admin-provider-quota small {
   display: block;

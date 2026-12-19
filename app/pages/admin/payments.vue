@@ -94,16 +94,21 @@ function exportPayments() {
   }
   downloadCsv(
     'rekap-kasir-laatachzan.csv',
-    payments.value.map((item) => ({
-      kuitansi: item.id,
-      booking: item.bookingId,
-      jumlah: item.amount,
-      metode: item.method,
-      diterima: item.received,
-      kembalian: item.change,
-      petugas: item.actor,
-      waktu: item.at
-    }))
+    payments.value.map((item) => {
+      const booking = bookings.value.find((row) => row.id === item.bookingId)
+      return {
+        kuitansi: item.id,
+        booking: item.bookingId,
+        nama_anak: booking?.patient ?? '-',
+        nama_orang_tua: booking?.guardian ?? '-',
+        jumlah: item.amount,
+        metode: item.method,
+        diterima: item.received,
+        kembalian: item.change,
+        petugas: item.actor,
+        waktu: item.at
+      }
+    })
   )
 }
 const downloadingReceipt = ref(false)

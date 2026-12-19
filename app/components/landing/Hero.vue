@@ -1,5 +1,17 @@
 <script setup lang="ts">
 defineEmits<{ book: [] }>()
+const { heroSlides } = usePublicCatalog()
+const currentSlide = ref(0)
+let slideTimer: ReturnType<typeof setInterval> | undefined
+const slides = computed(() => heroSlides.value.length ? heroSlides.value : [
+  { id: 'fallback', title: 'Suasana klinik', imageUrl: '/images/clinic.jpg' }
+])
+onMounted(() => {
+  slideTimer = setInterval(() => {
+    currentSlide.value = (currentSlide.value + 1) % slides.value.length
+  }, 5000)
+})
+onBeforeUnmount(() => clearInterval(slideTimer))
 const benefits = [
   {
     icon: 'i-lucide-stethoscope',
@@ -53,15 +65,17 @@ const benefits = [
       </div>
     </div>
     <div class="hero-visual">
+      <Transition name="hero-slide" mode="out-in">
       <img
+        :key="slides[currentSlide]?.id"
         class="hero-photo"
-        src="/images/clinic.jpg"
+        :src="slides[currentSlide]?.imageUrl"
         alt="Ilustrasi suasana ruang klinik bernuansa hangat"
         fetchpriority="high"
         width="680"
         height="680"
       />
-      <span class="photo-caption">ILUSTRASI SUASANA KLINIK</span>
+      </Transition>
       <div class="hero-floating-card">
         <span class="floating-icon">
           <UIcon name="i-lucide-heart-handshake" />

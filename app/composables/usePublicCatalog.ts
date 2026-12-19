@@ -12,6 +12,7 @@ export function usePublicCatalog() {
     packages: computed(() => ready.data.value?.packages ?? []),
     methods: computed(() => ready.data.value?.methods ?? []),
     providers: computed(() => ready.data.value?.providers ?? []),
-    sessions: computed(() => ready.data.value?.sessions ?? [])
+    sessions: computed(() => ready.data.value?.sessions ?? []),
+    heroSlides: computed(() => ready.data.value?.heroSlides ?? [])
   }
 }

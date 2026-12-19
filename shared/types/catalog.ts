@@ -19,6 +19,7 @@ export interface PublicCatalog {
     description: string
     image: string
   }[]
+  heroSlides: { id: string, title: string, imageUrl: string }[]
   sessions: {
     id: string
     name: string
